@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P&ID Symbol Studio</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="light-mode">
+    <div class="app-container">
+        <!-- Main Header -->
+        <header class="app-header">
+            <div class="brand">
+                <span class="logo-icon">▲</span>
+                <h1>P&ID Symbol Studio</h1>
+            </div>
+
+        </header>
+
+        <div class="app-layout">
+            <!-- Sidebar Panel: Symbols Library -->
+            <aside class="sidebar left-panel">
+                <div class="panel-section search-section">
+                    <div class="search-box">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="library-search" placeholder="Search symbols..." />
+                    </div>
+                </div>
+
+                <div class="panel-section tabs-section">
+                    <div class="tabs-header">
+                        <button class="tab-btn active" data-tab="all">All</button>
+                        <button class="tab-btn" data-tab="Process Equipment">Process</button>
+                        <button class="tab-btn" data-tab="Instruments">Instruments</button>
+                        <button class="tab-btn" data-tab="Valves">Valves</button>
+                        <button class="tab-btn" data-tab="Icons">Icons</button>
+                    </div>
+                </div>
+
+                <div class="panel-section library-list-section">
+                    <div class="library-grid" id="library-grid">
+                        <!-- Placed by JS -->
+                    </div>
+                </div>
+
+                <div class="panel-section upload-section">
+                    <h3>Upload Custom PDF</h3>
+                    <p class="section-desc">Extract custom shapes dynamically using PyMuPDF</p>
+                    <label for="pdf-file-input" class="upload-dropzone" id="upload-zone">
+                        <span class="upload-icon">📤</span>
+                        <span class="upload-text">Click or Drag PDF here</span>
+                        <input type="file" id="pdf-file-input" accept=".pdf" style="display: none;" />
+                    </label>
+                    <div class="upload-status" id="upload-status"></div>
+                </div>
+            </aside>
+
+            <!-- Main Interactive Canvas Area -->
+            <main class="main-workspace">
+                <div class="canvas-toolbar">
+                    <div class="toolbar-group">
+                        <button id="btn-zoom-in" class="toolbar-btn" title="Zoom In">➕</button>
+                        <button id="btn-zoom-out" class="toolbar-btn" title="Zoom Out">➖</button>
+                        <button id="btn-zoom-reset" class="toolbar-btn" title="Reset Zoom">🔄</button>
+                        <span class="zoom-value" id="zoom-indicator">100%</span>
+                    </div>
+                    <div class="toolbar-divider"></div>
+                    <div class="toolbar-group">
+                        <button id="btn-grid-toggle" class="toolbar-btn active" title="Toggle Grid Snapping">🎯 Snap Grid</button>
+                        <button id="btn-wire-mode" class="toolbar-btn" title="Wire/Connection Mode">🔌 Connect Mode</button>
+                    </div>
+                    <div class="toolbar-divider"></div>
+                    <div class="toolbar-group">
+                        <button id="btn-clear-canvas" class="toolbar-btn danger" title="Clear Workspace">🗑️ Clear</button>
+                    </div>
+                </div>
+
+                <div class="canvas-scroll-container" id="canvas-container">
+                    <div class="canvas-workspace" id="canvas-workspace">
+                        <!-- SVG Layer for drawing wires / connections -->
+                        <svg class="canvas-svg-overlay" id="canvas-svg-overlay">
+                            <!-- Connection curves go here -->
+                        </svg>
+                        
+                        <!-- Div wrapper to hold shapes absolutely -->
+                        <div class="canvas-elements-container" id="canvas-elements-container">
+                            <!-- Active nodes go here -->
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Right Sidebar: Properties Panel -->
+            <aside class="sidebar right-panel" id="properties-panel">
+                <div class="right-panel-header">
+                    <h2>Properties Editor</h2>
+                </div>
+                
+                <div class="properties-empty-state" id="properties-empty">
+                    <div class="empty-icon">🎛️</div>
+                    <p>Select a shape on the canvas or double-click to view and edit its custom properties.</p>
+                </div>
+
+                <div class="properties-content-area" id="properties-content" style="display: none;">
+                    <div class="prop-group info-card">
+                        <div class="shape-thumbnail" id="prop-thumbnail"></div>
+                        <div class="shape-basic-info">
+                            <h4 id="prop-shape-label">Shape-X</h4>
+                            <span class="shape-type-badge" id="prop-shape-type">Vector</span>
+                        </div>
+                    </div>
+
+                    <div class="prop-group">
+                        <label for="prop-name">Element Name</label>
+                        <input type="text" id="prop-name" />
+                    </div>
+
+                    <div class="prop-group">
+                        <label for="prop-tag">Custom Tag (Label)</label>
+                        <input type="text" id="prop-tag" placeholder="e.g. PV-1000" />
+                    </div>
+
+                    <div class="prop-group">
+                        <label for="prop-status">Status</label>
+                        <select id="prop-status">
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                            <option value="Maintenance">Maintenance</option>
+                        </select>
+                    </div>
+
+                    <div class="panel-divider"></div>
+
+                    <div class="custom-properties-header">
+                        <h3>Custom Attributes</h3>
+                        <button class="add-prop-btn" id="btn-add-property">➕ Add</button>
+                    </div>
+
+                    <div class="custom-properties-list" id="custom-properties-list">
+                        <!-- List of key-value property inputs populated by JS -->
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Application Script -->
+    <script src="app.js"></script>
+</body>
+</html>
